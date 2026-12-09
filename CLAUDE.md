@@ -1,0 +1,54 @@
+# WWZ Energy
+
+`wwz_energy` is a Home Assistant custom integration for WWZ smart meters.
+It is distributed through HACS from `Lextum/hacs_wwz`.
+The integration polls hourly electricity consumption and writes external statistics for the Home Assistant Energy Dashboard.
+When cost tracking is enabled, it also fetches published WWZ residential tariffs and writes hourly cost statistics in CHF.
+
+## Architecture
+
+All integration code is in `custom_components/wwz_energy/`.
+The integration creates no sensor entities, so `sensor.py` is empty.
+`WwzEnergyCoordinator` registers a no-op listener so its hourly refresh runs.
+
+- `api.py` implements `WwzApiClient` for authentication, meter discovery, and hourly data requests.
+- `coordinator.py` polls hourly and writes external consumption and cost statistics to the recorder.
+- `config_flow.py` handles initial setup, options, re-authentication, and credential reconfiguration.
+- `tariff.py` fetches annual residential tariff JSON from `www.wwz.ch` and calculates CHF/kWh rates.
+- `const.py` defines portal URLs, config keys, defaults, and Canton of Zug municipalities.
+- `__init__.py` sets up the client and coordinators and clears statistics when an entry is removed.
+
+`test_api.py` and `test_debug.py` run standalone against the live WWZ portal for manual debugging.
+`pyproject.toml` declares `aiohttp` and `homeassistant` on Python 3.14+ for local development with `uv`.
+`custom_components/wwz_energy/manifest.json` holds the integration version used by Home Assistant and HACS.
+
+## WWZ portal and authentication
+
+The portal is at `https://www.wwz.ch/energieportal`.
+Login uses OAuth2 with PKCE through Airlock IAM at `https://cockpit.wwz.ch/auth-login/rest/public/authentication`.
+
+1. `GET https://www.wwz.ch/energieportal` and capture the query string from the redirect to `/authorize`.
+2. `POST /oauth2/authorization-servers/wwz/authorize` with `{"queryString": ...}` to start the IAM flow.
+3. `POST /password/check` with `username` and `password`.
+4. `POST /oauth2/authorization-servers/wwz/authorize` again and read `code` and `state` from the `X-Forward-URL` header.
+5. `POST https://www.wwz.ch/api/authorization/readtoken` with `code` and `state` as multipart form data to receive the `.ASPXAUTH` session cookie.
+6. `GET` `/api/stromportal/contractaccounts`, `/api/stromportal/getMeterPoints`, and `/api/stromportal/getMeterPointId` to warm up server state and discover the meter ID.
+
+Hourly consumption comes from `https://www.wwz.ch/api/stromportal/getDiagramValues`.
+A data request that fails for any reason re-authenticates and retries once.
+`WwzApiClient` raises `WwzApiError` for server errors such as HTTP 503.
+A 400, 401 or 403 from `/password/check` raises `WwzAuthError`, except `USER_TEMPORARILY_LOCKED`, which raises `WwzApiError`.
+In `__init__.py`, `WwzAuthError` raises `ConfigEntryAuthFailed` for re-authentication, and `WwzApiError` raises `ConfigEntryNotReady`.
+
+A persistent HTTP 503 or missing login redirect can mean WWZ changed the portal again.
+When login breaks, check the redirects from `https://www.wwz.ch/energieportal` first.
+
+## Workflow and releases
+
+Commits follow `.claude/skills/commit/SKILL.md`, and releases follow `.claude/skills/release/SKILL.md`.
+
+To install a specific release on Home Assistant without waiting for a HACS refresh, run:
+
+```bash
+haus update install update.wwz_energy_update --version v<version>
+```
