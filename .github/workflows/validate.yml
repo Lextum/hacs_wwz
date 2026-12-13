@@ -23,6 +23,8 @@ jobs:
         uses: hacs/action@main
         with:
           category: integration
+          # The repository's description and topics are owner settings this account cannot change.
+          ignore: "description topics"
 
   ruff:
     name: Ruff
