@@ -43,9 +43,23 @@ In `__init__.py`, `WwzAuthError` raises `ConfigEntryAuthFailed` for re-authentic
 A persistent HTTP 503 or missing login redirect can mean WWZ changed the portal again.
 When login breaks, check the redirects from `https://www.wwz.ch/energieportal` first.
 
-## Workflow and releases
+## Commits
 
-Commits follow `.claude/skills/commit/SKILL.md`, and releases follow `.claude/skills/release/SKILL.md`.
+- Commit messages follow the `commit` skill (Conventional Commits).
+- Subjects take no scope (`type: summary`).
+
+## Releases
+
+- Releases follow the `release` skill.
+- The version lives in `custom_components/wwz_energy/manifest.json`.
+- The repository has no CI: HACS installs the tagged source of the GitHub release.
+
+Release notes use the sections `## Breaking Changes`, `## Features` and `## Fixes`, leaving out empty ones, with one line per bullet.
+Include `## Breaking Changes` when any of these apply, and state in each bullet what the user must do:
+- Entities are removed or renamed.
+- A config flow change requires a new setup.
+- History data is lost.
+- Users will notice changed behaviour.
 
 To install a specific release on Home Assistant without waiting for a HACS refresh, run:
 
