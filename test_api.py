@@ -48,7 +48,7 @@ async def main():
                 f"  {dt.strftime('%Y-%m-%d %H:%M')} -> {v['value']} kWh (status: {v['status']})"
             )
 
-    except Exception as e:
+    except Exception as e:  # noqa: BLE001 - a manual script that prints whatever went wrong
         print(f"\nERROR: {type(e).__name__}: {e}")
     finally:
         await client.close()

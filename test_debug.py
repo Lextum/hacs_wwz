@@ -46,7 +46,7 @@ async def main():
             if valid:
                 print(f"  Last valid: {valid[-1]}")
 
-    except Exception as e:
+    except Exception as e:  # noqa: BLE001 - a manual script that prints whatever went wrong
         print(f"\nERROR: {type(e).__name__}: {e}")
     finally:
         await client.close()

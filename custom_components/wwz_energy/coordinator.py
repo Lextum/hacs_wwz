@@ -137,7 +137,7 @@ class WwzEnergyCoordinator(DataUpdateCoordinator[dict]):
                 False,
                 {"start"},
             )
-        except Exception:
+        except Exception:  # noqa: BLE001 - a failed lookup only re-fetches the full lookback window
             _LOGGER.debug(
                 "Could not query recorder for last statistic, using full lookback"
             )
@@ -195,7 +195,7 @@ class WwzEnergyCoordinator(DataUpdateCoordinator[dict]):
         energy_sum, last_energy_ts = await self._get_last_sum(
             self.energy_statistic_id, fetch_start
         )
-        cost_sum, last_cost_ts = await self._get_last_sum(
+        cost_sum, _last_cost_ts = await self._get_last_sum(
             self.cost_statistic_id, fetch_start
         )
 

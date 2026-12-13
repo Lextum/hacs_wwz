@@ -47,12 +47,14 @@ When login breaks, check the redirects from `https://www.wwz.ch/energieportal` f
 
 - Commit messages follow the `commit` skill (Conventional Commits).
 - Subjects take no scope (`type: summary`).
+- Enable `.githooks/pre-commit` once per clone with `git config core.hooksPath .githooks`. The hook formats and lints the staged Python with ruff and applies its fixes, but only checks files that also have unstaged changes.
+- The hook and CI run the same ruff version, locked in `uv.lock`.
 
 ## Releases
 
 - Releases follow the `release` skill.
 - The version lives in `custom_components/wwz_energy/manifest.json`.
-- The repository has no CI: HACS installs the tagged source of the GitHub release.
+- CI validates the integration with hassfest, HACS and ruff but builds nothing: HACS installs the tagged source of the GitHub release.
 
 Release notes use the sections `## Breaking Changes`, `## Features` and `## Fixes`, leaving out empty ones, with one line per bullet.
 Include `## Breaking Changes` when any of these apply, and state in each bullet what the user must do:
