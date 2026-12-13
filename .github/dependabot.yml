@@ -11,6 +11,9 @@ updates:
       github-actions:
         patterns:
           - "*"
+        update-types:
+          - "minor"
+          - "patch"
   - package-ecosystem: "uv"
     directory: "/"
     schedule:
@@ -22,6 +25,12 @@ updates:
       uv:
         patterns:
           - "*"
+        update-types:
+          - "minor"
+          - "patch"
+    ignore:
+      - dependency-name: "homeassistant"
+      - dependency-name: "aiohttp"
   - package-ecosystem: "docker"
     directory: "/.devcontainer"
     schedule:
@@ -33,3 +42,6 @@ updates:
       docker:
         patterns:
           - "*"
+        update-types:
+          - "minor"
+          - "patch"
