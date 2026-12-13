@@ -2,12 +2,16 @@
 
 from __future__ import annotations
 
+import logging
 from collections import defaultdict
 from datetime import datetime, timedelta
-import logging
 from zoneinfo import ZoneInfo
 
-from homeassistant.components.recorder.models import StatisticData, StatisticMeanType, StatisticMetaData
+from homeassistant.components.recorder.models import (
+    StatisticData,
+    StatisticMeanType,
+    StatisticMetaData,
+)
 from homeassistant.components.recorder.statistics import (
     async_add_external_statistics,
     get_last_statistics,
@@ -48,7 +52,9 @@ class WwzEnergyCoordinator(DataUpdateCoordinator[dict]):
         self.api_client = api_client
         self.lookback_days = lookback_days
         self.full_days_only = full_days_only
-        self.energy_statistic_id, self.cost_statistic_id = statistic_ids_for_entry(entry_unique_id)
+        self.energy_statistic_id, self.cost_statistic_id = statistic_ids_for_entry(
+            entry_unique_id
+        )
         self.price_per_kwh_by_year: dict[int, float] = {}
 
         @callback
@@ -72,7 +78,9 @@ class WwzEnergyCoordinator(DataUpdateCoordinator[dict]):
         from_date = await self._get_fetch_start(now)
 
         try:
-            data = await self.api_client.get_hourly_data(meter_id, from_date=from_date, to_date=now)
+            data = await self.api_client.get_hourly_data(
+                meter_id, from_date=from_date, to_date=now
+            )
         except WwzApiError as err:
             raise UpdateFailed(f"Error fetching WWZ data: {err}") from err
 
@@ -122,10 +130,17 @@ class WwzEnergyCoordinator(DataUpdateCoordinator[dict]):
         fallback = now - timedelta(days=self.lookback_days)
         try:
             last_stat = await get_instance(self.hass).async_add_executor_job(
-                get_last_statistics, self.hass, 1, self.energy_statistic_id, False, {"start"}
+                get_last_statistics,
+                self.hass,
+                1,
+                self.energy_statistic_id,
+                False,
+                {"start"},
             )
         except Exception:
-            _LOGGER.debug("Could not query recorder for last statistic, using full lookback")
+            _LOGGER.debug(
+                "Could not query recorder for last statistic, using full lookback"
+            )
             return fallback
 
         if not last_stat or self.energy_statistic_id not in last_stat:
@@ -170,7 +185,9 @@ class WwzEnergyCoordinator(DataUpdateCoordinator[dict]):
 
         return stats[statistic_id][0]["sum"], stats[statistic_id][0]["start"]
 
-    async def _insert_statistics(self, sorted_values: list[dict], fetch_start: datetime) -> None:
+    async def _insert_statistics(
+        self, sorted_values: list[dict], fetch_start: datetime
+    ) -> None:
         """Write hourly energy consumption and cost as external statistics."""
         energy_sum, last_energy_ts = await self._get_last_sum(
             self.energy_statistic_id, fetch_start
@@ -202,9 +219,7 @@ class WwzEnergyCoordinator(DataUpdateCoordinator[dict]):
             if price is not None:
                 cost = round(kwh * price, 4)
                 cost_sum = round(cost_sum + cost, 4)
-                cost_stats.append(
-                    StatisticData(start=dt, state=cost, sum=cost_sum)
-                )
+                cost_stats.append(StatisticData(start=dt, state=cost, sum=cost_sum))
 
         energy_metadata = StatisticMetaData(
             has_mean=False,
@@ -219,7 +234,8 @@ class WwzEnergyCoordinator(DataUpdateCoordinator[dict]):
         async_add_external_statistics(self.hass, energy_metadata, energy_stats)
         _LOGGER.debug(
             "Inserted %d energy statistics for %s",
-            len(energy_stats), self.energy_statistic_id,
+            len(energy_stats),
+            self.energy_statistic_id,
         )
 
         if cost_stats:
@@ -236,5 +252,6 @@ class WwzEnergyCoordinator(DataUpdateCoordinator[dict]):
             async_add_external_statistics(self.hass, cost_metadata, cost_stats)
             _LOGGER.debug(
                 "Inserted %d cost statistics for %s",
-                len(cost_stats), self.cost_statistic_id,
+                len(cost_stats),
+                self.cost_statistic_id,
             )

@@ -8,3 +8,11 @@ dependencies = [
     "aiohttp>=3.13.3",
     "homeassistant>=2026.2.2",
 ]
+
+[dependency-groups]
+dev = [
+    "ruff>=0.17.7",
+]
+
+[tool.ruff]
+target-version = "py313"

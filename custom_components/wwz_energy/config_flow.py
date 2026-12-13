@@ -7,8 +7,12 @@ from typing import Any
 
 import aiohttp
 import voluptuous as vol
-
-from homeassistant.config_entries import ConfigEntry, ConfigFlow, ConfigFlowResult, OptionsFlow
+from homeassistant.config_entries import (
+    ConfigEntry,
+    ConfigFlow,
+    ConfigFlowResult,
+    OptionsFlow,
+)
 from homeassistant.const import CONF_PASSWORD, CONF_USERNAME
 from homeassistant.core import callback
 from homeassistant.helpers.selector import (
@@ -84,7 +88,11 @@ def _build_tariff_schema(
     tariff_municipalities = tariff_data.municipality_names()
     remaining = [m for m in ZUG_MUNICIPALITIES if m not in tariff_municipalities]
     all_municipalities = sorted(tariff_municipalities + remaining)
-    default_muni = default_municipality if default_municipality in all_municipalities else all_municipalities[0]
+    default_muni = (
+        default_municipality
+        if default_municipality in all_municipalities
+        else all_municipalities[0]
+    )
 
     return vol.Schema(
         {
@@ -118,7 +126,9 @@ class WwzEnergyConfigFlow(ConfigFlow, domain=DOMAIN):
         """Get the options flow."""
         return WwzEnergyOptionsFlow()
 
-    def _create_entry(self, tariff_options: dict[str, Any] | None = None) -> ConfigFlowResult:
+    def _create_entry(
+        self, tariff_options: dict[str, Any] | None = None
+    ) -> ConfigFlowResult:
         """Create the config entry with current state."""
         options = dict(self._user_options)
         if tariff_options:
@@ -136,9 +146,7 @@ class WwzEnergyConfigFlow(ConfigFlow, domain=DOMAIN):
         errors: dict[str, str] = {}
 
         if user_input is not None:
-            client = WwzApiClient(
-                user_input[CONF_USERNAME], user_input[CONF_PASSWORD]
-            )
+            client = WwzApiClient(user_input[CONF_USERNAME], user_input[CONF_PASSWORD])
             try:
                 await client.login()
             except WwzAuthError:
@@ -155,8 +163,12 @@ class WwzEnergyConfigFlow(ConfigFlow, domain=DOMAIN):
                     CONF_PASSWORD: user_input[CONF_PASSWORD],
                 }
                 self._user_options = {
-                    CONF_LOOKBACK_DAYS: user_input.get(CONF_LOOKBACK_DAYS, DEFAULT_LOOKBACK_DAYS),
-                    CONF_ENABLE_PRICE_SENSOR: user_input.get(CONF_ENABLE_PRICE_SENSOR, False),
+                    CONF_LOOKBACK_DAYS: user_input.get(
+                        CONF_LOOKBACK_DAYS, DEFAULT_LOOKBACK_DAYS
+                    ),
+                    CONF_ENABLE_PRICE_SENSOR: user_input.get(
+                        CONF_ENABLE_PRICE_SENSOR, False
+                    ),
                     CONF_FULL_DAYS_ONLY: user_input.get(CONF_FULL_DAYS_ONLY, False),
                 }
 
@@ -181,19 +193,23 @@ class WwzEnergyConfigFlow(ConfigFlow, domain=DOMAIN):
     ) -> ConfigFlowResult:
         """Handle tariff selection step."""
         if user_input is not None:
-            return self._create_entry({
-                CONF_ENERGY_TARIFF: user_input[CONF_ENERGY_TARIFF],
-                CONF_GRID_TARIFF: user_input[CONF_GRID_TARIFF],
-                CONF_MUNICIPALITY: user_input.get(CONF_MUNICIPALITY, ""),
-            })
+            return self._create_entry(
+                {
+                    CONF_ENERGY_TARIFF: user_input[CONF_ENERGY_TARIFF],
+                    CONF_GRID_TARIFF: user_input[CONF_GRID_TARIFF],
+                    CONF_MUNICIPALITY: user_input.get(CONF_MUNICIPALITY, ""),
+                }
+            )
 
         tariff_data = await _fetch_tariff_or_none()
         if tariff_data is None:
-            return self._create_entry({
-                CONF_ENERGY_TARIFF: DEFAULT_ENERGY_TARIFF,
-                CONF_GRID_TARIFF: DEFAULT_GRID_TARIFF,
-                CONF_MUNICIPALITY: "",
-            })
+            return self._create_entry(
+                {
+                    CONF_ENERGY_TARIFF: DEFAULT_ENERGY_TARIFF,
+                    CONF_GRID_TARIFF: DEFAULT_GRID_TARIFF,
+                    CONF_MUNICIPALITY: "",
+                }
+            )
 
         return self.async_show_form(
             step_id="tariff",
@@ -252,9 +268,7 @@ class WwzEnergyConfigFlow(ConfigFlow, domain=DOMAIN):
             errors=errors,
         )
 
-    async def async_step_reauth(
-        self, entry_data: dict[str, Any]
-    ) -> ConfigFlowResult:
+    async def async_step_reauth(self, entry_data: dict[str, Any]) -> ConfigFlowResult:
         """Handle re-authentication after a login failure."""
         return await self.async_step_reauth_confirm()
 
@@ -285,15 +299,21 @@ class WwzEnergyOptionsFlow(OptionsFlow):
         if user_input is not None:
             data = {
                 CONF_LOOKBACK_DAYS: user_input[CONF_LOOKBACK_DAYS],
-                CONF_ENABLE_PRICE_SENSOR: user_input.get(CONF_ENABLE_PRICE_SENSOR, False),
+                CONF_ENABLE_PRICE_SENSOR: user_input.get(
+                    CONF_ENABLE_PRICE_SENSOR, False
+                ),
                 CONF_FULL_DAYS_ONLY: user_input.get(CONF_FULL_DAYS_ONLY, False),
                 CONF_ENERGY_TARIFF: user_input.get(
                     CONF_ENERGY_TARIFF,
-                    self.config_entry.options.get(CONF_ENERGY_TARIFF, DEFAULT_ENERGY_TARIFF),
+                    self.config_entry.options.get(
+                        CONF_ENERGY_TARIFF, DEFAULT_ENERGY_TARIFF
+                    ),
                 ),
                 CONF_GRID_TARIFF: user_input.get(
                     CONF_GRID_TARIFF,
-                    self.config_entry.options.get(CONF_GRID_TARIFF, DEFAULT_GRID_TARIFF),
+                    self.config_entry.options.get(
+                        CONF_GRID_TARIFF, DEFAULT_GRID_TARIFF
+                    ),
                 ),
                 CONF_MUNICIPALITY: user_input.get(
                     CONF_MUNICIPALITY,
@@ -322,9 +342,9 @@ class WwzEnergyOptionsFlow(OptionsFlow):
         tariff_data = await _fetch_tariff_or_none()
 
         base_fields: dict[vol.Optional | vol.Required, Any] = {
-            vol.Optional(
-                CONF_LOOKBACK_DAYS, default=current_lookback
-            ): vol.All(int, vol.Range(min=1, max=365)),
+            vol.Optional(CONF_LOOKBACK_DAYS, default=current_lookback): vol.All(
+                int, vol.Range(min=1, max=365)
+            ),
             vol.Optional(
                 CONF_ENABLE_PRICE_SENSOR, default=current_enable_price
             ): BooleanSelector(),

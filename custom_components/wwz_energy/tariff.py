@@ -19,7 +19,8 @@ class TariffData:
     def __init__(self, raw: dict) -> None:
         self._raw = raw
         self._tariffs = [
-            t for t in raw.get("tariffs", [])
+            t
+            for t in raw.get("tariffs", [])
             if t.get("customerVoltageLevel") == RESIDENTIAL_VOLTAGE_LEVEL
         ]
 
@@ -117,9 +118,7 @@ class TariffData:
         }
 
 
-async def fetch_tariff_data(
-    session: aiohttp.ClientSession, year: int
-) -> TariffData:
+async def fetch_tariff_data(session: aiohttp.ClientSession, year: int) -> TariffData:
     """Fetch and parse WWZ tariff JSON for a given year.
 
     Raises aiohttp.ClientResponseError on HTTP errors (e.g. 404).

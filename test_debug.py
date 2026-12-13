@@ -32,7 +32,9 @@ async def main():
             ("Today", now, now),
             ("Yesterday", yesterday, yesterday),
         ]:
-            data = await client.get_hourly_data(meter_id, from_date=from_date, to_date=to_date)
+            data = await client.get_hourly_data(
+                meter_id, from_date=from_date, to_date=to_date
+            )
             values = data.get("values", [])
             valid = [v for v in values if v["status"] == 0]
             pending = [v for v in values if v["status"] == 3]

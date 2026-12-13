@@ -123,9 +123,7 @@ class WwzApiClient:
             ) as resp:
                 forward_url = resp.headers.get("X-Forward-URL")
                 if resp.status != 200 or not forward_url:
-                    raise WwzApiError(
-                        f"Authorization failed with status {resp.status}"
-                    )
+                    raise WwzApiError(f"Authorization failed with status {resp.status}")
         except aiohttp.ClientError as err:
             raise WwzApiError(f"Connection error during login: {err}") from err
 
@@ -145,7 +143,9 @@ class WwzApiClient:
                 f"{API_BASE_URL}{API_READ_TOKEN_PATH}", data=form
             ) as resp:
                 if resp.status != 200:
-                    raise WwzApiError(f"Token exchange failed with status {resp.status}")
+                    raise WwzApiError(
+                        f"Token exchange failed with status {resp.status}"
+                    )
                 _LOGGER.debug("Login successful")
         except aiohttp.ClientError as err:
             raise WwzApiError(f"Connection error during token exchange: {err}") from err
@@ -160,7 +160,9 @@ class WwzApiClient:
         """
         # contractAccounts → get caId
         try:
-            async with session.get(f"{API_BASE_URL}{API_CONTRACT_ACCOUNTS_PATH}") as resp:
+            async with session.get(
+                f"{API_BASE_URL}{API_CONTRACT_ACCOUNTS_PATH}"
+            ) as resp:
                 body = await resp.json(content_type=None)
                 accounts = body.get("data", [])
                 if not accounts:

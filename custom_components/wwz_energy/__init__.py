@@ -2,13 +2,12 @@
 
 from __future__ import annotations
 
-from datetime import datetime, timedelta
 import logging
+from datetime import datetime, timedelta
 from typing import Any
 from zoneinfo import ZoneInfo
 
 import aiohttp
-
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import CONF_PASSWORD, CONF_USERNAME
 from homeassistant.core import HomeAssistant
@@ -111,7 +110,9 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
             grid_tariff = entry.options.get(CONF_GRID_TARIFF, DEFAULT_GRID_TARIFF)
             municipality = entry.options.get(CONF_MUNICIPALITY, "")
             for year, td in tariff_by_year.items():
-                price = td.calculate_total_price(energy_tariff, grid_tariff, municipality)
+                price = td.calculate_total_price(
+                    energy_tariff, grid_tariff, municipality
+                )
                 if price:
                     energy_coordinator.price_per_kwh_by_year[year] = price
             _LOGGER.debug(
