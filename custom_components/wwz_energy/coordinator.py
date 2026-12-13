@@ -164,7 +164,8 @@ class WwzEnergyCoordinator(DataUpdateCoordinator[dict]):
     ) -> tuple[float, float | None]:
         """Return (sum, last_start_ts) from the recorder at fetch_start.
 
-        Returns (0.0, None) when no prior statistics exist.
+        Returns (0.0, None) when no prior statistics exist, and raises
+        UpdateFailed when the recorder cannot be read.
         """
         try:
             stats = await get_instance(self.hass).async_add_executor_job(
@@ -177,8 +178,10 @@ class WwzEnergyCoordinator(DataUpdateCoordinator[dict]):
                 None,
                 {"sum"},
             )
-        except Exception:
-            return 0.0, None
+        except Exception as err:
+            raise UpdateFailed(
+                f"Could not read the last {statistic_id} statistics: {err}"
+            ) from err
 
         if not stats or statistic_id not in stats:
             return 0.0, None
