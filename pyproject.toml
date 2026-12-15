@@ -1,6 +1,6 @@
 [project]
 name = "hacs-wwz"
-version = "0.6.0"
+version = "0.6.1"
 description = "Home Assistant integration that fetches energy consumption data from WWZ smart meters via the WWZ customer portal API"
 readme = "README.md"
 requires-python = ">=3.13.2"
